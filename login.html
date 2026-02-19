@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Defense — Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #0b0f1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(76, 201, 240, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(114, 9, 183, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 60% 80%, rgba(247, 37, 133, 0.06) 0%, transparent 50%);
+            animation: bgShift 15s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgShift {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(-5%, 3%) rotate(3deg);
+            }
+        }
+
+        .auth-container {
+            position: relative;
+            z-index: 1;
+            width: 420px;
+            background: rgba(18, 27, 46, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(76, 201, 240, 0.15);
+            border-radius: 20px;
+            padding: 40px 36px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(76, 201, 240, 0.05);
+        }
+
+        /* Shield icon */
+        .shield {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .shield svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 0 12px rgba(76, 201, 240, 0.5));
+        }
+
+        .auth-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #e6f1ff;
+            margin-bottom: 4px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #6c7a96;
+            margin-bottom: 28px;
+        }
+
+        /* Tab toggle */
+        .tabs {
+            display: flex;
+            background: #0b0f1a;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #6c7a96;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #4cc9f0;
+            color: #0b0f1a;
+            box-shadow: 0 4px 15px rgba(76, 201, 240, 0.3);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #8899b3;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0b0f1a;
+            border: 1px solid #1f2a44;
+            border-radius: 10px;
+            color: #e6f1ff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #4cc9f0;
+            box-shadow: 0 0 0 3px rgba(76, 201, 240, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #3a4a66;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4cc9f0, #7209b7);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(76, 201, 240, 0.3);
+        }
+
+        .msg {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 14px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .msg.error {
+            background: #3a0d14;
+            color: #ff6b6b;
+            display: block;
+        }
+
+        .msg.success {
+            background: #0d3a2a;
+            color: #7dffb2;
+            display: block;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        /* Floating grid lines */
+        .grid-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(76, 201, 240, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(76, 201, 240, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="grid-lines"></div>
+
+    <div class="auth-container">
+
+        <!-- Shield Icon -->
+        <div class="shield">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#4cc9f0" stroke-width="1.5">
+                <path d="M12 2L3 7v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+                <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </div>
+
+        <h1 class="auth-title">Cyber Defense System</h1>
+        <p class="auth-subtitle">Secure Authentication Portal</p>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+            <button class="tab-btn" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="auth-form active" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="loginUser" placeholder="Enter username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPass" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="submit-btn">Access System</button>
+            <div id="loginMsg" class="msg"></div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="auth-form" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="regUser" placeholder="Choose username" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" placeholder="Enter email" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="regPass" placeholder="Create password" required minlength="6">
+            </div>
+            <button type="submit" class="submit-btn">Create Account</button>
+            <div id="registerMsg" class="msg"></div>
+        </form>
+
+    </div>
+
+    <script>
+        const API = 'http://localhost:8000/api';
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach((b, i) => {
+                b.classList.toggle('active', (tab === 'login' ? i === 0 : i === 1));
+            });
+            document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+            document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+            // Clear messages
+            document.getElementById('loginMsg').className = 'msg';
+            document.getElementById('registerMsg').className = 'msg';
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('loginMsg');
+            const username = document.getElementById('loginUser').value;
+            const password = document.getElementById('loginPass').value;
+
+            try {
+                const res = await fetch(`${API}/login/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    msgEl.className = 'msg success';
+                    msgEl.textContent = 'Login successful! Redirecting...';
+                    localStorage.setItem('cyberUser', username);
+                    setTimeout(() => { window.location.href = '/dashboard/'; }, 1000);
+                } else {
+                    msgEl.className = 'msg error';
+                    msgEl.textContent = data.error || 'Invalid credentials';
+                }
+            } catch (err) {
+                msgEl.className = 'msg error';
+                msgEl.textContent = 'Server connection failed';
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('registerMsg');
+            const username = document.getElementById('regUser').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPass').value;
+
+            try {
+                const res = await fetch(`${API}/register/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    msgEl.className = 'msg success';
+                    msgEl.textContent = 'Account created! Switching to login...';
+                    setTimeout(() => switchTab('login'), 1500);
+                } else {
+                    msgEl.className = 'msg error';
+                    msgEl.textContent = data.error || 'Registration failed';
+                }
+            } catch (err) {
+                msgEl.className = 'msg error';
+                msgEl.textContent = 'Server connection failed';
+            }
+        }
+    </script>
+</body>
+
+</html>

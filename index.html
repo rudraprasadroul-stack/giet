@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Adaptive Cyber Defense - SOC Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-dark: #070a13;
+            --card-bg: rgba(18, 27, 46, 0.7);
+            --border: rgba(76, 201, 240, 0.15);
+            --cyan: #4cc9f0;
+            --purple: #7209b7;
+            --text-primary: #e6f1ff;
+            --text-secondary: #8899b3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        header {
+            height: 70px;
+            background: rgba(11, 15, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--cyan);
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-indicator {
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(13, 58, 42, 0.4);
+            color: #7dffb2;
+            border: 1px solid rgba(125, 255, 178, 0.2);
+        }
+
+        .dashboard-grid {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            opacity: 0.5;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-row {
+            grid-column: span 4;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-top: 5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        .span-3 {
+            grid-column: span 3;
+        }
+
+        .span-4 {
+            grid-column: span 4;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border-left: 2px solid var(--cyan);
+            background: rgba(76, 201, 240, 0.03);
+            margin-bottom: 8px;
+        }
+
+        .timeline-step {
+            font-weight: 600;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .timeline-time {
+            color: var(--cyan);
+            font-family: 'JetBrains Mono';
+            font-size: 11px;
+        }
+
+        .rule-item {
+            font-family: 'JetBrains Mono';
+            font-size: 11px;
+            padding: 8px;
+            margin-bottom: 5px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+
+        .traffic-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .traffic-table th {
+            text-align: left;
+            color: var(--cyan);
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .traffic-table td {
+            padding: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .alerts-scroll {
+            height: 150px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .alert-item.High {
+            background: rgba(255, 107, 107, 0.1);
+            color: #ff6b6b;
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .alert-item.Medium {
+            background: rgba(255, 209, 102, 0.1);
+            color: #ffd166;
+            border-left: 3px solid #ffd166;
+        }
+
+        .alert-item.Low {
+            background: rgba(125, 255, 178, 0.1);
+            color: #7dffb2;
+            border-left: 3px solid #7dffb2;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .btn-ctrl {
+            padding: 10px;
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .btn-ctrl:hover {
+            background: var(--cyan);
+            color: #000;
+        }
+
+        .chart-container {
+            height: 200px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="grid-overlay"></div>
+    <header>
+        <div class="logo">
+            <h1>CYBER <span style="font-weight:300">DEFENSE</span></h1>
+        </div>
+        <div class="system-status">
+            <div class="status-indicator">AI ENGINE: ACTIVE</div>
+            <div style="font-size:11px; color:var(--text-secondary)" id="user-display">Agent: --</div>
+        </div>
+    </header>
+    <main class="dashboard-grid">
+        <div class="metric-row">
+            <div class="card">
+                <div class="metric-label">THREATS BLOCKED</div>
+                <div class="metric-value" id="stat-threats">0</div>
+            </div>
+            <div class="card">
+                <div class="metric-label">RISK SCORE</div>
+                <div class="metric-value" id="stat-risk">0%</div>
+            </div>
+            <div class="card">
+                <div class="metric-label">AI ACCURACY</div>
+                <div class="metric-value">98.4%</div>
+            </div>
+            <div class="card">
+                <div class="metric-label">CPU USAGE</div>
+                <div class="metric-value" id="stat-health">0%</div>
+            </div>
+        </div>
+        <div class="card span-2">
+            <h2 class="card-title">Attack Probability Heatmap</h2>
+            <div class="chart-container"><canvas id="heatmapChart"></canvas></div>
+        </div>
+        <div class="card span-2">
+            <h2 class="card-title">Forecasted Threat Timeline</h2>
+            <div id="forecastTimeline"></div>
+        </div>
+        <div class="card span-2">
+            <h2 class="card-title">XAI: Feature Attribution</h2>
+            <div class="chart-container"><canvas id="xaiChart"></canvas></div>
+            <div id="xaiPath" style="font-size:11px; margin-top:10px; color:var(--text-secondary)"></div>
+        </div>
+        <div class="card span-2">
+            <h2 class="card-title">Adaptive Mitigation Log</h2>
+            <div id="ruleFeed"></div>
+            <div style="margin-top:10px; display:flex; gap:10px;"><button class="btn-ctrl"
+                    onclick="approveAction()">Approve</button><button class="btn-ctrl"
+                    onclick="rejectAction()">Reject</button></div>
+        </div>
+        <div class="card span-3">
+            <h2 class="card-title">Real-Time Traffic</h2>
+            <table class="traffic-table">
+                <thead>
+                    <tr>
+                        <th>IP</th>
+                        <th>Score</th>
+                        <th>Anomaly</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="trafficBody"></tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h2 class="card-title">AI Controls</h2>
+            <div class="control-grid"><button class="btn-ctrl" onclick="actionMsg('Hardened')">Harden</button><button
+                    class="btn-ctrl" onclick="actionMsg('Zero Trust')">ZeroTrust</button><button class="btn-ctrl"
+                    onclick="actionMsg('Isolated')">Isolate</button><button class="btn-ctrl"
+                    onclick="actionMsg('Honeypot')">Honeypot</button></div>
+        </div>
+        <div class="card span-4">
+            <h2 class="card-title">Live Intrusion Alerts</h2>
+            <div class="alerts-scroll" id="alertsBox"></div>
+        </div>
+    </main>
+    <script src="/script.js"></script>
+</body>
+
+</html>
